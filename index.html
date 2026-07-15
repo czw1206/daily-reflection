@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a6b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="自省">
+<meta name="format-detection" content="telephone=no">
+<title>每日自省</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--p:#1a6b45;--pl:#e8f5e9;--g:#20af78;--o:#ffb666;--pu:#825cf5;--b:#3a90db;--r:#8b3a3a;--bg:#f5f2ed;--c:#fff;--t:#2c2c2c;--s:#6b6b6b;--e:#e0dcd4;--sh:0 2px 12px rgba(0,0,0,.06);--R:12px;--sb:env(safe-area-inset-bottom,16px)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);line-height:1.6;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overscroll-behavior:none;height:100vh;overflow:hidden}
+.splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#1a6b45,#20af78 40%,#3a90db 100%);display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+.splash.hide{opacity:0;visibility:hidden}
+.splash-c{text-align:center;color:#fff}
+.splash-c .icon{font-size:72px;animation:pulse 2s infinite}
+.splash-c h1{font-size:28px;font-weight:700;letter-spacing:2px;margin:16px 0 8px}
+.splash-c p{font-size:14px;opacity:.85}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.85}}
+.app{max-width:480px;margin:0 auto;height:100vh;display:flex;flex-direction:column}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:48px 12px 10px}
+.sc{background:var(--c);border-radius:10px;padding:10px 4px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.sv{font-size:19px;font-weight:800;color:var(--p)}
+.sl{font-size:10px;color:var(--s);margin-top:1px}
+.guide-q{text-align:center;font-size:13px;color:#999;padding:0 16px 8px}
+/* Tabs - 2 rows */
+.tabs-wrap{padding:0 12px 8px}
+.tab-labels{display:flex;padding:0 0 2px}
+.tab-labels span{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--p)}
+.tab-labels span:first-child{flex:2}
+.tab-labels span:last-child{flex:3}
+.tab-btns{display:flex;gap:3px}
+.tab-btns .outer-group{flex:2;display:flex;gap:3px}
+.tab-btns .inner-group{flex:3;display:flex;gap:3px;margin-left:1px}
+.tab{flex:1;padding:9px 4px;border:1.5px solid var(--e);border-radius:20px;background:var(--c);font-size:14px;cursor:pointer;text-align:center;transition:all .2s;font-weight:600;color:var(--s)}
+.tab.active{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 3px 10px rgba(26,107,69,.25)}
+.list{padding:0 12px 6px}
+.item{background:var(--c);border-radius:10px;padding:12px;margin-bottom:6px;box-shadow:0 1px 6px rgba(0,0,0,.03);display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:all .2s;border:1.5px solid transparent}
+.item:active{transform:scale(.985)}
+.item.done{border-color:var(--g);background:var(--pl)}
+.cb{width:24px;height:24px;border:2px solid #ccc;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.item.done .cb{background:var(--g);border-color:var(--g)}
+.cb::after{content:'\2713';color:#fff;font-size:13px;font-weight:700;opacity:0;transform:scale(0);transition:all .2s}
+.item.done .cb::after{opacity:1;transform:scale(1)}
+.ct{flex:1;font-size:14px;line-height:1.5}
+.item.done .ct{color:var(--s);text-decoration:line-through}
+.jrn{padding:0 12px 8px}
+.jrn h2{font-size:14px;font-weight:700;color:var(--p);margin-bottom:6px}
+.jrn textarea{width:100%;height:80px;border:1.5px solid var(--e);border-radius:10px;padding:10px;font-size:13px;font-family:inherit;resize:none;background:var(--c);color:var(--t);outline:none}
+.jrn textarea:focus{border-color:var(--g)}
+.jrn .btn{width:100%;margin-top:6px;padding:10px;border:none;border-radius:10px;background:var(--p);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.jrn .btn:active{opacity:.85}
+/* Fixed bottom nav */
+.nav{display:flex;background:var(--c);border-top:1px solid var(--e);padding:5px 0 calc(5px + var(--sb));box-shadow:0 -2px 10px rgba(0,0,0,.04);flex-shrink:0}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border:none;background:none;cursor:pointer;opacity:.45;transition:opacity .2s;font-size:11px;font-weight:600;color:var(--t)}
+.nb.active{opacity:1}
+.ni{font-size:18px}
+/* Pages */
+.page{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column}
+.page.show{display:flex}
+.page .scroll-area{flex:1;overflow-y:auto;padding:48px 16px 16px}
+.pt{font-size:20px;font-weight:700;margin-bottom:12px;text-align:center;color:var(--p)}
+.hcard{background:var(--c);border-radius:10px;padding:12px;box-shadow:0 1px 6px rgba(0,0,0,.04);margin-bottom:7px}
+.hd{font-weight:700;font-size:14px;color:var(--p);margin-bottom:3px}
+.hs{font-size:12px;color:var(--s);margin-bottom:3px}
+.hj{font-size:12px;color:var(--t);background:#f9f8f5;padding:8px;border-radius:8px;margin-top:4px}
+.empty{text-align:center;color:var(--s);padding:50px 0;font-size:14px}
+.gcard{background:var(--c);border-radius:var(--R);padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.04);border-left:4px solid var(--g);margin-bottom:10px}
+.gcard:nth-child(2){border-left-color:var(--o)}
+.gcard:nth-child(3){border-left-color:var(--pu)}
+.gcard:nth-child(4){border-left-color:var(--b)}
+.gcard:nth-child(5){border-left-color:var(--r)}
+.gcard h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.gcard li{font-size:13px;padding:2px 0 2px 14px;color:var(--s);position:relative;list-style:none}
+.gcard li::before{content:'\2022';position:absolute;left:0;color:var(--p)}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#333;color:#fff;padding:9px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.btn-row{display:flex;gap:6px;padding:8px 0}
+.btn-row .btn{flex:1;padding:9px 12px;border:none;border-radius:18px;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.btn-exp{background:var(--p)}
+.btn-imp{background:var(--b)}
+.btn-back{background:#888;color:#fff;padding:7px 14px;border:none;border-radius:14px;font-size:12px;cursor:pointer;align-self:flex-start;margin-bottom:10px}
+.legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px 0}
+.ld{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--s)}
+.ldot{width:9px;height:9px;border-radius:50%}
+.chart-wrap{background:var(--c);border-radius:10px;padding:12px 4px 4px;box-shadow:0 1px 6px rgba(0,0,0,.04);margin-bottom:10px}
+.chart-wrap canvas{width:100%;height:240px}
+.smr{display:flex;gap:5px;flex-wrap:wrap;padding:0 0 6px;justify-content:center}
+.smc{padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;background:var(--c);border:1.5px solid}
+@media(min-width:481px){.app{border-left:1px solid var(--e);border-right:1px solid var(--e)}}
+</style>
+</head>
+<body>
+
+<div id="splash" class="splash"><div class="splash-c"><div class="icon">☸</div><h1>每日自省</h1><p>目标为何？为谁而做？如何去做？</p></div></div>
+
+<div id="app" class="app" style="display:none">
+
+<div class="scroll-area" id="scrollArea">
+<!-- Stats -->
+<div class="stats">
+<div class="sc"><div class="sv" id="svOuter">0/6</div><div class="sl">外在</div></div>
+<div class="sc"><div class="sv" id="svInner">0/9</div><div class="sl">内在</div></div>
+<div class="sc"><div class="sv" id="svPct">0%</div><div class="sl">完成度</div></div>
+<div class="sc"><div class="sv" id="svStreak">0</div><div class="sl">连续天数</div></div>
+</div>
+
+<!-- Guiding question -->
+<div class="guide-q">目标为何？  为谁而做？  如何去做？</div>
+
+<!-- Tabs -->
+<div class="tabs-wrap">
+<div class="tab-labels"><span>外在</span><span>内在</span></div>
+<div class="tab-btns">
+<div class="outer-group">
+<button class="tab active" data-tab="qin">勤</button>
+<button class="tab" data-tab="jian">俭</button>
+</div>
+<div class="inner-group">
+<button class="tab" data-tab="xuexi">学习</button>
+<button class="tab" data-tab="hanyang">涵养</button>
+<button class="tab" data-tab="shengcha">省察</button>
+</div>
+</div>
+</div>
+
+<!-- Checklist -->
+<div class="list" id="list"></div>
+
+<!-- Journal -->
+<div class="jrn"><h2>今日反思</h2><textarea id="jrnInput" placeholder="记录今天的感悟、反思与心得…"></textarea><button class="btn" id="jrnSave">保存反思记录</button></div>
+</div>
+
+<!-- Fixed bottom nav -->
+<nav class="nav">
+<button class="nb active" data-page="today"><span class="ni">📋</span>今日打卡</button>
+<button class="nb" data-page="chart"><span class="ni">📊</span>统计图表</button>
+<button class="nb" data-page="history"><span class="ni">📅</span>历史记录</button>
+<button class="nb" data-page="guide"><span class="ni">📖</span>修行指南</button>
+</nav>
+</div>
+
+<!-- Chart page -->
+<div class="page" id="pageChart">
+<div class="scroll-area">
+<div class="pt">完成情况统计</div>
+<div class="smr" id="smr"></div>
+<div class="chart-wrap"><canvas id="chartCanvas"></canvas></div>
+<div class="legend">
+<div class="ld"><div class="ldot" style="background:#ddd"></div>&lt;50%</div>
+<div class="ld"><div class="ldot" style="background:#90d5b0"></div>50-79%</div>
+<div class="ld"><div class="ldot" style="background:#20af78"></div>80-99%</div>
+<div class="ld"><div class="ldot" style="background:#1a6b45"></div>100%</div>
+</div>
+<button class="btn-back" id="chartBack">← 返回打卡</button>
+</div>
+<nav class="nav">
+<button class="nb" data-page="today"><span class="ni">📋</span>今日打卡</button>
+<button class="nb active" data-page="chart"><span class="ni">📊</span>统计图表</button>
+<button class="nb" data-page="history"><span class="ni">📅</span>历史记录</button>
+<button class="nb" data-page="guide"><span class="ni">📖</span>修行指南</button>
+</nav>
+</div>
+
+<!-- History page -->
+<div class="page" id="pageHistory">
+<div class="scroll-area">
+<div class="pt">打卡历史</div>
+<div class="btn-row">
+<button class="btn btn-exp" id="btnExport">📤 导出数据</button>
+<button class="btn btn-imp" id="btnImport">📥 导入数据</button>
+</div>
+<div id="histList"></div>
+<button class="btn-back" id="histBack">← 返回打卡</button>
+</div>
+<nav class="nav">
+<button class="nb" data-page="today"><span class="ni">📋</span>今日打卡</button>
+<button class="nb" data-page="chart"><span class="ni">📊</span>统计图表</button>
+<button class="nb active" data-page="history"><span class="ni">📅</span>历史记录</button>
+<button class="nb" data-page="guide"><span class="ni">📖</span>修行指南</button>
+</nav>
+</div>
+
+<!-- Guide page -->
+<div class="page" id="pageGuide">
+<div class="scroll-area">
+<div class="pt">修行指南</div>
+<div id="guideList"></div>
+<button class="btn-back" id="guideBack">← 返回打卡</button>
+</div>
+<nav class="nav">
+<button class="nb" data-page="today"><span class="ni">📋</span>今日打卡</button>
+<button class="nb" data-page="chart"><span class="ni">📊</span>统计图表</button>
+<button class="nb" data-page="history"><span class="ni">📅</span>历史记录</button>
+<button class="nb active" data-page="guide"><span class="ni">📖</span>修行指南</button>
+</nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const MODULES = {
+  qin:{title:'勤',cat:'outer',items:['锻炼身体：脚踩莲花、捡垃圾等','养成一切好习惯','做每一个本位该做的事']},
+  jian:{title:'俭',cat:'outer',items:['惜物、惜福：不浪费物品、粮食等','所需所用一切从简，对物品知足','去除一切不良习性、坏习惯']},
+  xuexi:{title:'学习',cat:'inner',items:['与古圣先贤、佛菩萨、天地、大护法、伟人学习','与祖辈学习，知道来时路，感恩父母祖先','与身边一切人事物学习：找好处、学优点','学习各类知识']},
+  hanyang:{title:'涵养',cat:'inner',items:['动中禅：脚踩莲花、捡垃圾、为众劳动，心沉下来做事','静中禅：念佛、念咒、打坐、背咒']},
+  shengcha:{title:'省察',cat:'inner',items:['觉察自己每一个念头是否纯善无恶','每日反思：秉性、不良习性、本位、所做之事、做事心沉否','制定每日计划']}
+};
+const GUIDE = [
+  {title:'勤 — 力行于外',items:['锻炼身体，脚踩莲花，捡垃圾，以行动净化环境与身心','养成一切好习惯，让自律成为自然','做每一个本位该做的事，尽心尽责']},
+  {title:'俭 — 节制惜福',items:['惜物惜福，不浪费物品与粮食，感恩万物来之不易','所需所用一切从简，对物品知足常乐','去除一切不良习性、坏习惯，时时警醒']},
+  {title:'学习 — 向一切善知识学习',items:['与古圣先贤、佛菩萨、天地、大护法、伟人学习','与祖辈学习，知道来时路，感恩父母祖先','与身边一切人事物学习：找好处、学优点，认不是、往回归','学习各类知识，拓宽认知边界']},
+  {title:'涵养 — 定慧等持',items:['动中禅：脚踩莲花、捡垃圾、为众劳动，心沉下来做一切事','静中禅：念佛、念咒、打坐、背咒，让心归于清净']},
+  {title:'省察 — 日省吾身',items:['觉察自己每一个念头，看是否纯善无恶','每日反思：检视自己的秉性、不良习性、是否尽本分','反思今日所做之事、做事时心是否沉稳专注','制定每日计划，让每一天都有清晰的方向']}
+];
+const STORAGE = 'dr_data';
+let curTab = 'qin';
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function load(){ try{ return JSON.parse(localStorage.getItem(STORAGE)||'{}'); }catch(e){ return {}; } }
+function save(d){ localStorage.setItem(STORAGE, JSON.stringify(d)); }
+function getDay(d,date){ if(!d[date]) d[date]={checks:{},journal:''}; return d[date]; }
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('show')},1800); }
+
+function calcStats(d,date){
+  var day=d[date]||{checks:{}};
+  var ot=0,od=0,it=0,id=0;
+  for(var mk in MODULES){
+    var m=MODULES[mk];
+    for(var i=0;i<m.items.length;i++){
+      var done=day.checks&&day.checks[mk+'-'+i];
+      if(m.cat==='outer'){ ot++; if(done) od++; }
+      else{ it++; if(done) id++; }
+    }
+  }
+  var all=ot+it, done=od+id;
+  var pct=all>0?Math.round(done*100/all):0;
+  var streak=0, now=new Date();
+  for(var s=new Date(now);;s.setDate(s.getDate()-1)){
+    var ds=s.toISOString().split('T')[0];
+    var dd=d[ds];
+    if(!dd||!dd.checks){ if(ds!==date) break; }
+    else{
+      var c=Object.values(dd.checks).filter(Boolean).length;
+      if(c>0) streak++; else if(ds!==date) break;
+    }
+    if(streak>365) break;
+  }
+  return {outerDone:od,outerTotal:ot,innerDone:id,innerTotal:it,pct:pct,streak:streak};
+}
+
+function renderAll(){
+  var d=load(), td=today();
+  var day=getDay(d,td);
+  var st=calcStats(d,td);
+  document.getElementById('svOuter').textContent=st.outerDone+'/'+st.outerTotal;
+  document.getElementById('svInner').textContent=st.innerDone+'/'+st.innerTotal;
+  document.getElementById('svPct').textContent=st.pct+'%';
+  document.getElementById('svStreak').textContent=st.streak;
+  renderList(d,td);
+  document.getElementById('jrnInput').value=day.journal||'';
+}
+
+function renderList(d,date){
+  var m=MODULES[curTab];
+  var day=getDay(d,date);
+  var h='';
+  for(var i=0;i<m.items.length;i++){
+    var key=curTab+'-'+i;
+    var done=day.checks&&day.checks[key];
+    h+='<div class="item'+(done?' done':'')+'" data-key="'+key+'"><div class="cb"></div><div class="ct">'+m.items[i]+'</div></div>';
+  }
+  document.getElementById('list').innerHTML=h;
+  document.querySelectorAll('#list .item').forEach(function(el){
+    el.addEventListener('click',function(){
+      var key=this.dataset.key;
+      var d=load(), td=today();
+      var day=getDay(d,td);
+      day.checks[key]=!day.checks[key];
+      save(d);
+      renderAll();
+    });
+  });
+}
+
+function switchTab(k){
+  curTab=k;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===k)});
+  renderAll();
+}
+
+function switchPage(p){
+  // Hide all pages
+  document.getElementById('app').style.display=p==='today'?'flex':'none';
+  document.getElementById('pageChart').classList.toggle('show',p==='chart');
+  document.getElementById('pageHistory').classList.toggle('show',p==='history');
+  document.getElementById('pageGuide').classList.toggle('show',p==='guide');
+  // Update all nav bars
+  document.querySelectorAll('.nav').forEach(function(nav){
+    nav.querySelectorAll('.nb').forEach(function(b){b.classList.toggle('active',b.dataset.page===p)});
+  });
+  if(p==='today') renderAll();
+  else if(p==='chart') renderChart();
+  else if(p==='history') renderHistory();
+  else if(p==='guide') renderGuide();
+}
+
+// ============ CHART ============
+function renderChart(){
+  var d=load(), data=[];
+  var now=new Date(), maxV=0;
+  for(var i=29;i>=0;i--){
+    var dt=new Date(now); dt.setDate(dt.getDate()-i);
+    var ds=dt.toISOString().split('T')[0];
+    var st=calcStats(d,ds);
+    var total=st.outerTotal+st.innerTotal;
+    var done=st.outerDone+st.innerDone;
+    var pct=total>0?Math.round(done*100/total):0;
+    data.push({pct:pct,done:done,total:total});
+    if(pct>maxV) maxV=pct;
+  }
+  maxV=Math.max(maxV,10);
+  var totDays=0,fullDays=0,sumPct=0;
+  data.forEach(function(d){if(d.total>0){totDays++;sumPct+=d.pct} if(d.pct>=100)fullDays++});
+  var avgPct=totDays>0?Math.round(sumPct/totDays):0;
+  document.getElementById('smr').innerHTML=
+    '<span class="smc" style="color:#1a6b45;border-color:#1a6b45">30天平均 '+avgPct+'%</span>'+
+    '<span class="smc" style="color:#20af78;border-color:#20af78">100%完成 '+fullDays+'天</span>'+
+    '<span class="smc" style="color:#3a90db;border-color:#3a90db">有打卡 '+totDays+'天</span>';
+
+  var canvas=document.getElementById('chartCanvas');
+  var ctx=canvas.getContext('2d');
+  var w=canvas.parentElement.clientWidth-12, h=240;
+  var dpr=window.devicePixelRatio||2;
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  ctx.scale(dpr,dpr);
+
+  var pl=30,pr=8,pt=18,pb=28,cw=w-pl-pr,ch=h-pt-pb;
+  var gap=2, bw=cw/data.length-gap;
+  if(bw<3) bw=3;
+
+  ctx.strokeStyle='#e8e8e8'; ctx.lineWidth=1;
+  ctx.fillStyle='#888'; ctx.font='9px -apple-system,sans-serif'; ctx.textAlign='right';
+  for(var p=0;p<=100;p+=25){
+    var y=pt+ch*(1-p/100);
+    ctx.beginPath(); ctx.moveTo(pl,y); ctx.lineTo(w-pr,y); ctx.stroke();
+    ctx.fillText(p+'%',pl-4,y+3);
+  }
+  for(var i=0;i<data.length;i++){
+    var v=data[i].pct;
+    var bh=Math.max(2,ch*(v/100));
+    var x=pl+i*(bw+gap);
+    var y=pt+ch-bh;
+    if(v>=100) ctx.fillStyle='#1a6b45';
+    else if(v>=80) ctx.fillStyle='#20af78';
+    else if(v>=50) ctx.fillStyle='#90d5b0';
+    else ctx.fillStyle='#ddd';
+    var r=2;
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+bw-r,y); ctx.arcTo(x+bw,y,x+bw,y+r,r);
+    ctx.lineTo(x+bw,pt+ch); ctx.lineTo(x,pt+ch); ctx.lineTo(x,y+r);
+    ctx.arcTo(x,y,x+r,y,r); ctx.fill();
+    if(i%5===0||i===data.length-1){
+      ctx.fillStyle='#888'; ctx.textAlign='center';
+      ctx.fillText(i+1,x+bw/2,pt+ch+13);
+    }
+  }
+  ctx.fillStyle='#666'; ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('过去30天（每天一柱）',w/2,h-3);
+}
+
+// ============ HISTORY ============
+function renderHistory(){
+  var d=load();
+  var dates=Object.keys(d).filter(function(dd){var v=d[dd];return(v.checks&&Object.values(v.checks).some(Boolean))||(v.journal&&v.journal.trim())}).sort().reverse();
+  var h='';
+  if(dates.length===0){ h='<div class="empty">还没有打卡记录<br>开始你的第一次自省吧</div>'; }
+  else{
+    var lim=Math.min(dates.length,30);
+    for(var i=0;i<lim;i++){
+      var dd=dates[i], day=d[dd], st=calcStats(d,dd);
+      h+='<div class="hcard"><div class="hd">'+dd+' 完成 '+(st.outerDone+st.innerDone)+'/'+(st.outerTotal+st.innerTotal)+' ('+st.pct+'%)</div>';
+      if(day.journal) h+='<div class="hj">'+esc(day.journal)+'</div>';
+      h+='</div>';
+    }
+    if(dates.length>30) h+='<div class="empty">仅显示最近30条</div>';
+  }
+  document.getElementById('histList').innerHTML=h;
+}
+function esc(s){var e=document.createElement('div');e.textContent=s;return e.innerHTML;}
+
+// ============ GUIDE ============
+function renderGuide(){
+  var h='';
+  for(var i=0;i<GUIDE.length;i++){
+    h+='<div class="gcard"><h3>'+GUIDE[i].title+'</h3><ul>';
+    for(var j=0;j<GUIDE[i].items.length;j++) h+='<li>'+GUIDE[i].items[j]+'</li>';
+    h+='</ul></div>';
+  }
+  document.getElementById('guideList').innerHTML=h;
+}
+
+// ============ EXPORT/IMPORT ============
+document.getElementById('btnExport').addEventListener('click',function(){
+  var d=load();
+  var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='每日自省备份_'+today()+'.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(a.href);
+  toast('数据导出成功');
+});
+document.getElementById('btnImport').addEventListener('click',function(){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='.json';
+  inp.addEventListener('change',function(){
+    var file=this.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        var imported=JSON.parse(e.target.result);
+        if(!confirm('将导入 '+Object.keys(imported).length+' 天数据，覆盖当前所有记录。确认？')) return;
+        localStorage.setItem(STORAGE, JSON.stringify(imported));
+        toast('数据导入成功'); renderAll(); switchPage('today');
+      }catch(ex){ toast('导入失败：'+ex.message); }
+    };
+    reader.readAsText(file);
+  });
+  inp.click();
+});
+
+// ============ EVENTS ============
+document.querySelector('.tab-btns').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b)switchTab(b.dataset.tab)});
+document.querySelectorAll('.nav').forEach(function(nav){
+  nav.addEventListener('click',function(e){var b=e.target.closest('.nb');if(b)switchPage(b.dataset.page)});
+});
+document.getElementById('jrnSave').addEventListener('click',function(){var d=load(),td=today(),day=getDay(d,td);day.journal=document.getElementById('jrnInput').value.trim();save(d);toast('反思已保存')});
+document.getElementById('chartBack').addEventListener('click',function(){switchPage('today')});
+document.getElementById('histBack').addEventListener('click',function(){switchPage('today')});
+document.getElementById('guideBack').addEventListener('click',function(){switchPage('today')});
+
+// Init
+setTimeout(function(){document.getElementById('splash').classList.add('hide');document.getElementById('app').style.display='flex';renderAll()},1000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
